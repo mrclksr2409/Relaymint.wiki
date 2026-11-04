@@ -134,6 +134,28 @@ Graph hat die Nachricht abgewiesen; Code und Text stammen von Microsoft. Häufig
   erteilt, oder eine Application Access Policy schließt das Postfach aus.
 - Nachricht zu groß (laut README ca. 4 MB pro Anfrage inkl. Base64-kodierter Anhänge).
 
+#### `ErrorAccessDenied` / HTTP 403 bei „Nur App“
+Seit 0.4.3 schreibt Relaymint vor jedem Versuch eine Zeile `Access token: tenant …, app …, roles: …`
+ins Transkript und gibt bei 403 Hinweise (`Hint: …`) aus. Ein 403 wird außerdem einmal mit einem
+frisch angeforderten Token wiederholt – ein zwischengespeichertes Token von **vor** der
+Administratorzustimmung enthält die neue Berechtigung nämlich noch nicht (Gültigkeit bis ca. 60–90 Min.).
+
+- **`roles: (none)` oder ohne `Mail.Send`:** `Mail.Send` wurde als *Delegated* statt als
+  *Application permission* hinzugefügt, die **Administratorzustimmung** fehlt, oder Mandant/Client-ID
+  gehören zu einer anderen App-Registrierung (Tenant/App in der Transkriptzeile vergleichen).
+- **`roles: Mail.Send` und trotzdem 403:** Exchange Online sperrt die App für dieses Postfach, meist
+  durch eine **Application Access Policy** oder einen **RBAC for Applications**-Bereich. Prüfen in
+  Exchange Online PowerShell:
+  ```powershell
+  Test-ApplicationAccessPolicy -Identity absender@domain.de -AppId <Client-ID>
+  Get-ApplicationAccessPolicy
+  Get-ManagementRoleAssignment -RoleAssigneeType ServicePrincipal
+  ```
+  Das Postfach in die erlaubte Gruppe bzw. den Bereich aufnehmen. Änderungen an Richtlinien können
+  bis zu einer Stunde dauern.
+- Die **Absender-E-Mail** muss ein echtes Benutzer- oder freigegebenes Postfach im Mandanten sein –
+  kein Alias einer Gruppe, kein Kontakt, kein Verteiler.
+
 ### „Für den Versand mit der Microsoft-Graph-Anwendungsberechtigung ist eine gültige Absender-E-Mail erforderlich.“
 Bei „Nur App“ eine gültige **Absender-E-Mail** (Postfach im Mandanten) eintragen und
 **Absender-E-Mail erzwingen** eingeschaltet lassen.

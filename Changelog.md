@@ -2,6 +2,22 @@
 
 Die maßgebliche Fassung steht im [README](https://github.com/mrclksr2409/Relaymint#changelog).
 
+## 0.4.3 — 2026-11-04
+
+**Behoben**
+- Microsoft Graph: Bei HTTP 403 wird der Versand einmal mit einem frisch angeforderten Access-Token
+  wiederholt. Bisher blieb ein vor der Administratorzustimmung ausgestelltes Token bis zu seinem Ablauf
+  im Cache und jeder Versand scheiterte mit `ErrorAccessDenied`.
+
+**Neu**
+- Das Transkript zeigt Mandant, App-ID und Berechtigungen (`roles`/`scp`) des verwendeten Tokens – nie
+  das Token selbst – sowie Hinweise zur Ursache bei 403.
+
+## 0.4.2 — 2026-10-12
+
+**Geändert**
+- Plugin Update Checker auf v5.7 aktualisiert.
+
 ## 0.4.1 — 2026-10-10
 
 **Geändert**
